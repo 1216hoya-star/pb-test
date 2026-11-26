@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>파워볼 번호 생성기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231e;
+      --muted: #717a73;
+      --paper: #f5f4ef;
+      --card: #fffefa;
+      --green: #145c43;
+      --green-dark: #0e4935;
+      --line: #e8e7df;
+      --red: #d84c50;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 82% 4%, rgba(226, 231, 206, .56), transparent 28rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    .page { width: min(100% - 40px, 980px); margin: 0 auto; padding: 38px 0 52px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      font-size: 17px;
+    }
+    .header-note { color: var(--muted); font-size: 12px; }
+
+    .intro { max-width: 650px; margin: 0 auto 30px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 13px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; background: #62a77d; content: ""; }
+    h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); line-height: 1.12; letter-spacing: -.065em; }
+    .intro p { margin: 14px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+    .generator {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 25px;
+      background: var(--green);
+      color: white;
+      box-shadow: 0 20px 55px rgba(27, 68, 51, .15);
+    }
+    .generator::after {
+      position: absolute;
+      top: -125px;
+      right: -70px;
+      width: 340px;
+      height: 340px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 50%;
+      box-shadow: 0 0 0 35px rgba(255,255,255,.025), 0 0 0 70px rgba(255,255,255,.02);
+      content: "";
+      pointer-events: none;
+    }
+    .generator-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .section-label { margin: 0; color: rgba(255,255,255,.72); font-size: 12px; font-weight: 650; letter-spacing: .07em; }
+    .ticket-count { color: rgba(255,255,255,.62); font-size: 12px; }
+    .balls {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: clamp(8px, 2.4vw, 19px);
+      margin: 42px 0 35px;
+    }
+    .ball {
+      position: relative;
+      display: grid;
+      width: clamp(46px, 9.5vw, 76px);
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgba(25, 45, 37, .1);
+      border-radius: 50%;
+      background: #fffefa;
+      box-shadow: 0 7px 15px rgba(7, 42, 28, .18), inset 0 -4px 0 rgba(25, 45, 37, .06);
+      color: #23332b;
+      font-size: clamp(18px, 3.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      animation: pop .38s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .ball.power {
+      background: var(--red);
+      color: white;
+      box-shadow: 0 7px 15px rgba(7, 42, 28, .18), inset 0 -4px 0 rgba(91, 13, 20, .14);
+    }
+    .ball.power::before {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffcc80;
+      content: "";
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(9px) scale(.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .generate-button {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: fit-content;
+      min-width: 190px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 13px;
+      background: #fffefa;
+      color: var(--green-dark);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 750;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .generate-button:hover { transform: translateY(-2px); background: white; box-shadow: 0 8px 18px rgba(0,0,0,.13); }
+    .generate-button:active { transform: translateY(0); }
+    .generate-button:focus-visible, input:focus-visible { outline: 3px solid #e6b95a; outline-offset: 3px; }
+    .generate-button svg { width: 17px; height: 17px; }
+    .error { min-height: 18px; margin: 12px 0 -2px; color: #ffe0db; text-align: center; font-size: 12px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .stat-card {
+      min-width: 0;
+      padding: 24px 26px;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: var(--card);
+    }
+    .stat-heading { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .stat-icon {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 10px;
+      background: #edf3ec;
+      color: var(--green);
+      font-size: 15px;
+    }
+    .stat-value { margin: 17px 0 5px; font-size: clamp(23px, 4vw, 31px); font-weight: 800; letter-spacing: -.055em; }
+    .stat-detail { color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      margin-top: 17px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+    }
+    .field label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .input-wrap { position: relative; }
+    .input-wrap span { position: absolute; top: 50%; left: 12px; color: #818980; font-size: 13px; transform: translateY(-50%); }
+    .input-wrap input {
+      width: 100%;
+      height: 39px;
+      padding: 0 12px 0 28px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .ev-result { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 15px; }
+    .ev-result span { color: var(--muted); font-size: 12px; }
+    .ev-result strong { font-size: 18px; letter-spacing: -.03em; }
+
+    .note {
+      margin: 18px auto 0;
+      max-width: 750px;
+      color: #777e77;
+      font-size: 11px;
+      line-height: 1.8;
+      text-align: center;
+    }
+    .note strong { color: #505a52; }
+    footer { margin-top: 31px; color: #989d96; font-size: 11px; text-align: center; }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 28px, 500px); padding-top: 23px; }
+      header { margin-bottom: 39px; }
+      .header-note { font-size: 10px; }
+      .intro { margin-bottom: 24px; }
+      .intro p { font-size: 13px; }
+      .generator { padding: 26px 15px 20px; border-radius: 21px; }
+      .balls { margin: 37px 0 31px; }
+      .generate-button { width: 100%; }
+      .stats { grid-template-columns: 1fr; gap: 12px; margin-top: 13px; }
+      .stat-card { padding: 20px; }
+      .stat-value { margin-top: 13px; }
+      .note { margin-top: 15px; text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> 럭키 드로우</div>
+      <span class="header-note">POWERBALL NUMBER GENERATOR</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">YOUR LUCKY PICK</div>
+      <h1 id="page-title">오늘의 파워볼 번호</h1>
+      <p>버튼을 눌러 무작위 번호를 뽑아보세요.<br>모든 조합의 당첨 확률은 동일합니다.</p>
+    </section>
+
+    <section class="generator" aria-labelledby="generator-title">
+      <div class="generator-top">
+        <h2 class="section-label" id="generator-title">내 번호 조합</h2>
+        <span class="ticket-count">흰색 공 5개 + 파워볼 1개</span>
+      </div>
+      <div class="balls" id="balls" role="group" aria-label="생성된 파워볼 번호">
+        <span class="ball">—</span>
+        <span class="ball">—</span>
+        <span class="ball">—</span>
+        <span class="ball">—</span>
+        <span class="ball">—</span>
+        <span class="ball power">—</span>
+      </div>
+      <button class="generate-button" id="generate" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20 7v5h-5M4.8 9A7.5 7.5 0 0 1 17.5 6L20 8M4 17v-5h5m10.2 3A7.5 7.5 0 0 1 6.5 18L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        번호 새로 뽑기
+      </button>
+      <p class="error" id="error" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="stats" aria-label="파워볼 확률 및 기대값">
+      <article class="stat-card">
+        <div class="stat-heading"><span class="stat-icon" aria-hidden="true">◎</span> 1등 당첨 확률</div>
+        <p class="stat-value">1 / 292,201,338</p>
+        <div class="stat-detail">약 2억 9,220만 분의 1<br>확률로는 약 0.0000003422%</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-heading"><span class="stat-icon" aria-hidden="true">↗</span> 1등 기준 기대값</div>
+        <div class="calculator">
+          <div class="field">
+            <label for="jackpot">현재 잭팟 (USD)</label>
+            <div class="input-wrap"><span>$</span><input id="jackpot" type="number" min="0" step="1000000" value="100000000" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="ticket-price">티켓 가격 (USD)</label>
+            <div class="input-wrap"><span>$</span><input id="ticket-price" type="number" min="0" step="0.05" value="2" inputmode="decimal"></div>
+          </div>
+        </div>
+        <div class="ev-result"><span>티켓 1장당 순 기대값</span><strong id="expected-value">계산 중</strong></div>
+        <div class="stat-detail" id="ev-formula">잭팟 × 1등 확률 − 티켓 가격</div>
+      </article>
+    </section>
+
+    <p class="note"><strong>참고:</strong> 기대값은 입력한 잭팟 금액만으로 계산한 단순 추정치입니다. 하위 등위 당첨금, 세금, 현금 일시불 선택, 공동 당첨에 따른 분배는 포함하지 않습니다. 파워볼 규칙은 흰색 공 69개 중 5개와 빨간 파워볼 26개 중 1개를 추첨하는 방식입니다.</p>
+    <footer>무작위 번호 생성 결과는 당첨을 보장하지 않습니다. 책임감 있게 즐겨주세요.</footer>
+  </main>
+
+  <script>
+    const TOTAL_JACKPOT_COMBINATIONS = 292201338;
+    const ballsElement = document.getElementById("balls");
+    const errorElement = document.getElementById("error");
+    const jackpotInput = document.getElementById("jackpot");
+    const ticketPriceInput = document.getElementById("ticket-price");
+    const expectedValueElement = document.getElementById("expected-value");
+    const formulaElement = document.getElementById("ev-formula");
+
+    function secureRandomInt(maxExclusive) {
+      const range = 0x100000000;
+      const limit = range - (range % maxExclusive);
+      const values = new Uint32Array(1);
+      do {
+        window.crypto.getRandomValues(values);
+      } while (values[0] >= limit);
+      return values[0] % maxExclusive;
+    }
+
+    function drawNumbers() {
+      const whiteNumbers = new Set();
+      while (whiteNumbers.size < 5) whiteNumbers.add(secureRandomInt(69) + 1);
+      return [...whiteNumbers].sort((a, b) => a - b).concat(secureRandomInt(26) + 1);
+    }
+
+    function renderNumbers() {
+      errorElement.textContent = "";
+      try {
+        const numbers = drawNumbers();
+        [...ballsElement.children].forEach((ball, index) => {
+          ball.textContent = String(numbers[index]).padStart(2, "0");
+          ball.style.animation = "none";
+          void ball.offsetWidth;
+          ball.style.animation = "";
+        });
+        ballsElement.setAttribute("aria-label", `생성된 번호: ${numbers.slice(0, 5).join(", ")} 그리고 파워볼 ${numbers[5]}`);
+      } catch (error) {
+        errorElement.textContent = "이 브라우저에서 안전한 난수 생성 기능을 사용할 수 없습니다.";
+      }
+    }
+
+    function updateExpectedValue() {
+      const jackpot = Number(jackpotInput.value);
+      const ticketPrice = Number(ticketPriceInput.value);
+      if (!Number.isFinite(jackpot) || !Number.isFinite(ticketPrice) || jackpot < 0 || ticketPrice < 0) {
+        expectedValueElement.textContent = "입력값을 확인해 주세요";
+        formulaElement.textContent = "잭팟 금액과 티켓 가격은 0 이상의 숫자여야 합니다.";
+        return;
+      }
+
+      const netExpectedValue = jackpot / TOTAL_JACKPOT_COMBINATIONS - ticketPrice;
+      const formatted = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(netExpectedValue);
+      expectedValueElement.textContent = `${netExpectedValue >= 0 ? "+" : "−"}${formatted.replace("-", "")}`;
+      formulaElement.textContent = `잭팟 $${new Intl.NumberFormat("en-US").format(jackpot)} ÷ ${TOTAL_JACKPOT_COMBINATIONS.toLocaleString("en-US")} − 티켓 $${ticketPrice.toLocaleString("en-US")}`;
+    }
+
+    document.getElementById("generate").addEventListener("click", renderNumbers);
+    jackpotInput.addEventListener("input", updateExpectedValue);
+    ticketPriceInput.addEventListener("input", updateExpectedValue);
+    renderNumbers();
+    updateExpectedValue();
+  </script>
+</body>
+</html>
